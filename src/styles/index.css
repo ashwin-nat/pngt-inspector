@@ -376,6 +376,10 @@ body {
   overflow: hidden;
 }
 
+.modal--wide {
+  width: min(720px, 100%);
+}
+
 .modal__header {
   display: flex;
   align-items: flex-start;
@@ -419,26 +423,26 @@ body {
 }
 
 .stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  table-layout: fixed;
+  border-collapse: collapse;
+  width: 100%;
   margin: 0 0 14px;
-  padding: 10px 12px;
   background: var(--bg-row);
   border: 1px solid var(--border);
-  border-radius: 4px;
 }
 
-.stats__item dt {
+.stats th,
+.stats td {
+  padding: 2px 12px;
+  text-align: left;
+  font-weight: normal;
+}
+
+.stats th {
   font-size: 10px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-dim);
-}
-
-.stats__item dd {
-  margin: 2px 0 0;
-  color: var(--text);
 }
 
 /* The header lives in its own table, outside .values-scroll, rather than a

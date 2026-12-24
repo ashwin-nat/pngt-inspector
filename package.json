@@ -10,6 +10,7 @@
     "typecheck": "tsc -b --noEmit"
   },
   "dependencies": {
+    "@pits_n_giggles/pngt": "^0.4.0",
     "fflate": "^0.8.2",
     "npyjs": "^0.6.0",
     "react": "^18.3.1",

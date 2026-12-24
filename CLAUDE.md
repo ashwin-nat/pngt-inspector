@@ -85,6 +85,14 @@ this back to a plain `npyjs.parse()` call.** Two concrete reasons:
 npyjs also reads the v1 header length as a `uint8` and assumes a v1 layout;
 `readHeader` handles v1 (`uint16`) and v2+ (`uint32`) correctly.
 
+### `lib/decode.ts` — decoding is the library's job
+
+Stored telemetry is integer-encoded (scale, differencing order, NaN indices).
+Decoded values come from `@pits_n_giggles/pngt` so the inspector doesn't keep a
+second copy of the scheme. The library is used **only** for that column: it
+validates the file and hides dtypes and stored integers, so structure and raw
+values still come from `parseNpy`, and a file it rejects stays browsable.
+
 ### JsonTree does need a transform
 
 The spec text claims JSON can be handed to react-arborist directly. It cannot —

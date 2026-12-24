@@ -7,17 +7,20 @@ import { NpzSummaryView } from "./components/NpzSummaryView";
 import { unzipArchive, type ZipEntry } from "./lib/unzip";
 import { buildFileTree, extensionOf, type FileNode } from "./lib/buildFileTree";
 import { parseNpz, type NpzEntry } from "./lib/parseNpy";
+import { decoderFor, openReader, type Decoder, type Reader } from "./lib/decode";
 
 interface Archive {
   name: string;
   entries: Map<string, ZipEntry>;
   tree: FileNode[];
+  /** null for a standalone .npz, which has no manifest to decode with. */
+  reader: Reader | null;
 }
 
 type Content =
   | { kind: "json"; value: unknown }
   | { kind: "json-error"; message: string; raw: string }
-  | { kind: "npz"; entries: NpzEntry[] }
+  | { kind: "npz"; entries: NpzEntry[]; decode?: Decoder }
   | { kind: "npz-error"; message: string }
   | { kind: "unsupported"; extension: string; size: number };
 
@@ -46,6 +49,7 @@ export default function App() {
           name: file.name,
           entries: new Map([[entry.path, entry]]),
           tree: buildFileTree([entry]),
+          reader: null,
         });
         setSelectedPath(entry.path);
         setContent(readEntry(entry));
@@ -57,6 +61,7 @@ export default function App() {
         name: file.name,
         entries: new Map(entries.map((entry) => [entry.path, entry])),
         tree: buildFileTree(entries),
+        reader: await openReader(file),
       });
     } catch (err) {
       // No format or version validation here on purpose — seeing the raw
@@ -82,7 +87,11 @@ export default function App() {
       if (!entry) return;
 
       setSelectedPath(path);
-      setContent(readEntry(entry));
+      const next = readEntry(entry);
+      if (next.kind === "npz" && archive?.reader) {
+        next.decode = decoderFor(path, archive.reader, archive.entries);
+      }
+      setContent(next);
     },
     [archive, selectedPath],
   );
@@ -198,6 +207,7 @@ function ContentPane({
       return (
         <NpzSummaryView
           entries={content.entries}
+          decode={content.decode}
           checkLengths={!standalone}
         />
       );

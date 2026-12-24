@@ -26,6 +26,9 @@ Open the page and drop a `.pngt` file onto the header (or click to browse).
     its JSON type.
   - `.npz` renders as a name / dtype / shape summary — one row per array. Click
     a row for that array's min/max/mean/median/stddev/entropy and raw values.
+    Telemetry inside a `.pngt` shows the stored (raw) and decoded values side by
+    side, decoded by the official
+    [`@pits_n_giggles/pngt`](https://www.pitsngiggles.com/docs/pngt/) reader.
 
 Both panes are the same `react-arborist` tree, so expand/collapse and keyboard
 navigation behave identically in each. **Collapse all** / **Expand all** above

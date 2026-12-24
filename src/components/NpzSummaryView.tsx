@@ -1,12 +1,17 @@
 import { useMemo, useState } from "react";
 import type { NpzEntry } from "../lib/parseNpy";
+import type { Decoder } from "../lib/decode";
 import { RawValuesModal } from "./RawValuesModal";
 
 interface NpzSummaryViewProps {
   entries: NpzEntry[];
   /** Off for a standalone .npz, which isn't necessarily a lap file. */
   checkLengths?: boolean;
+  /** Present for telemetry inside a .pngt. */
+  decode?: Decoder;
 }
+
+const isNanIndex = (name: string) => name.endsWith(".nan");
 
 /**
  * Structural summary of an .npz: one row per array, name/dtype/shape only.
@@ -15,6 +20,7 @@ interface NpzSummaryViewProps {
 export function NpzSummaryView({
   entries,
   checkLengths = true,
+  decode,
 }: NpzSummaryViewProps) {
   const [openArray, setOpenArray] = useState<string | null>(null);
 
@@ -23,7 +29,8 @@ export function NpzSummaryView({
   const { lengths, majority } = useMemo(() => {
     const counts = new Map<number, number>();
     for (const entry of entries) {
-      if (!entry.array) continue;
+      // NaN index arrays are as long as the number of missing samples.
+      if (!entry.array || isNanIndex(entry.name)) continue;
       const length = entry.array.shape[0] ?? entry.array.count;
       counts.set(length, (counts.get(length) ?? 0) + 1);
     }
@@ -75,7 +82,8 @@ export function NpzSummaryView({
             }
 
             const length = array.shape[0] ?? array.count;
-            const isOutlier = mismatched && length !== majority;
+            const isOutlier =
+              mismatched && !isNanIndex(entry.name) && length !== majority;
 
             return (
               <tr
@@ -103,6 +111,7 @@ export function NpzSummaryView({
         <RawValuesModal
           name={selected.name}
           array={selected.array}
+          decode={decode}
           onClose={() => setOpenArray(null)}
         />
       )}
